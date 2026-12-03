@@ -534,7 +534,7 @@ class PageController extends Controller
                         ? $settings[BackendUtils::TALK_FORM_LABEL]
                         : $settings[BackendUtils::TALK_FORM_DEF_LABEL];
                     // TRANSLATORS Ex: Would you like to change your {{meeting type}} to {{online(video/audio)}} ?
-                    $tr_params['appt_c_msg'] = $this->l->t("Would you like to change your %s to %s?", [$lbl, $new_type]);
+                    $tr_params['appt_c_msg'] = $this->l->t('Would you like to change your %1$s to %2$s?', [$lbl, $new_type]);
                     // TRANSLATORS This is a button label
                     $tr_params['appt_action_url_text'] = $this->l->t("Yes, Change");
 //                        $tr_params['appt_action_url_hash'] = $appt_action_url_hash;
@@ -714,7 +714,7 @@ class PageController extends Controller
                             : $settings[BackendUtils::TALK_FORM_DEF_LABEL];
 
                         // TRANSLATORS Ex: Your {{meeting type}} has been changed to {{online(video/audio)}}
-                        $tr_params['appt_c_msg'] = $this->l->t("Your %s has been changed to %s", [$lbl, $new_type]);
+                        $tr_params['appt_c_msg'] = $this->l->t('Your %1$s has been changed to %2$s', [$lbl, $new_type]);
                     }
                 }
             }
