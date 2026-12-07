@@ -314,7 +314,7 @@ OC.L10N.register(
     "6 days" : "6 Tage",
     "7 days" : "7 Tage",
     "Multiple Reminders" : "Mehrfache Erinnerungen",
-    "Warning" : "Warnung",
+    "Warning" : "Achtung",
     "Time before appointment" : "Zeit vor einem Termin",
     "Add action links" : "Aktionslinks hinzufügen",
     "Additional reminder email text" : "Zusätzlicher E-Mail-Text für Erinnerung",
