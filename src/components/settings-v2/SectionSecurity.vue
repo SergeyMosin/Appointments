@@ -116,7 +116,7 @@ const handleDeleteBadEmail = (email) => {
 					@submit="addBadEmail"
 					v-model="badEmail"
 					:label-outside="false"
-					:label="t('appointments','Enter email adddress')"/>
+					:label="t('appointments','Enter email address')"/>
 		</NcActions>
 	</div>
 </template>
