@@ -678,6 +678,83 @@ $tz-cont-height: 2.5em;
 }
 
 
+// ---- MULTI-SLOT BOOKING ------
+
+.srgdev-dpu-time-md-sub.srgdev-dpu-time-selected,
+.srgdev-dpu-time-unit.srgdev-dpu-time-selected,
+.srgdev-dpu-time-unit2.srgdev-dpu-time-selected,
+.srgdev-dpu-time-unit_tn.srgdev-dpu-time-selected {
+  color: svariables.$color-primary;
+  color: var(--color-primary-element-light-text, var(--color-primary));
+  background-color: var(--color-primary-element-light, transparent);
+  border-color: svariables.$color-primary;
+  border-color: var(--color-primary-element, var(--color-primary));
+  font-weight: bold;
+}
+
+#srgdev-dpu_multi-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5em 1em;
+  padding: .5em .75em;
+  border-top: thin solid svariables.$color-border;
+  border-top: thin solid var(--color-border);
+}
+
+#srgdev-dpu_multi-info {
+  flex: 1 1 auto;
+  font-size: 90%;
+  color: var(--color-error, #e9322d);
+}
+
+#srgdev-dpu_multi-done {
+  margin: 0;
+}
+
+.srgdev-ncfp-sel-list {
+  list-style: none;
+  margin: .25em 0 .75em 0;
+  padding: 0;
+}
+
+.srgdev-ncfp-sel-list:empty {
+  display: none;
+}
+
+.srgdev-ncfp-sel-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  padding: .15em .5em;
+  border-bottom: thin solid svariables.$color-border;
+  border-bottom: thin solid var(--color-border);
+}
+
+.srgdev-ncfp-sel-list-rm {
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 .5em;
+  line-height: 1.5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 120%;
+}
+
+.srgdev-ncfp-sel-list-rm:hover,
+.srgdev-ncfp-sel-list-rm:focus-visible {
+  color: var(--color-error, #e9322d);
+}
+
+.srgdev-appt-cncf-list {
+  margin: .5em 0 1em 1.5em;
+  list-style: disc;
+}
+
 // ---- THANK YOU NOTE ------
 
 .srgdev-appt-info-cont {
