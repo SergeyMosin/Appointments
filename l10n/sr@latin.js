@@ -17,6 +17,7 @@ OC.L10N.register(
     "1 Hour" : "1 sat",
     "2 Hours" : "2 sata",
     "12 Hours" : "12 sati",
+    "Icon" : "Ikona",
     "External" : "Spoljno",
     "15 minutes" : "15 minuta",
     "30 minutes" : "30 minuta",

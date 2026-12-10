@@ -14,6 +14,7 @@ OC.L10N.register(
     "Add" : "Legg til",
     "OK" : "OK",
     "Delete" : "Ta bort",
+    "Icon" : "Ikon",
     "External" : "Ekstern",
     "After" : "Etter",
     "Start" : "Start",
