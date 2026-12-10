@@ -1,3 +1,7 @@
+## Unreleased
+### Added
+- multi-slot booking: optional per-page setting to let attendees select and book several time slots in one form submission, with one combined email ("Confirm all" button, cancel link per appointment) and one combined .ics file - #741
+
 ## v2.9.0 - 2026-11-18
 ### Changed
 - Simple Mode has been removed - #687

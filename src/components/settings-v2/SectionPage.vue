@@ -38,6 +38,9 @@ const prefillInputsOptions = [
 	// {value: 2, label: t('appointments', 'From User Profile (if logged-in)')},
 	// {value: 3, label: t('appointments', 'Query String or User Profile')},
 ]
+const multiBookMaxOptions = ['2', '3', '4', '5', '6', '8', '10', '12', '15', '20']
+		.map(v => ({value: v, label: v}))
+
 const prefilledTypeOptions = [
 	{value: 0, label: t('appointments', 'Regular Inputs (default)')},
 	{value: 1, label: t('appointments', 'Readonly / Plain Text')},
@@ -96,6 +99,23 @@ const handlePreviewClick = () => {
 				prop-name="hidePhone"
 				:label="t('appointments', 'Hide phone number field')"
 				:store="settingsStore"/>
+
+		<ComboCheckbox
+				prop-name="multiBook"
+				:label="t('appointments', 'Allow booking multiple appointments at once')"
+				:store="settingsStore">
+			<template #help>
+				{{ t('appointments', 'Attendees can select several time slots and book them with one form submission. They receive one email for all selected appointments.') }}
+			</template>
+		</ComboCheckbox>
+		<div v-if="settings.multiBook===true" class="srgdev-appt-sb-indent">
+			<ComboSelect
+					prop-name="multiBookMax"
+					default-value="5"
+					:label="t('appointments', 'Maximum number of appointments per booking')"
+					:store="settingsStore"
+					:options="multiBookMaxOptions"/>
+		</div>
 
 		<LabelAccordion
 				:label="t('appointments', 'Advanced Form Settings')"
