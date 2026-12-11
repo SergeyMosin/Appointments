@@ -127,7 +127,7 @@
     "Page URL" : "URL der Seite",
     "Show iframe/embeddable" : "Iframe/Einbettungscode anzeigen",
     "Copy" : "Kopieren",
-    "Visit" : "Besuche",
+    "Visit" : "Öffnen",
     "error: cannot load calendar data" : "Fehler: Kalenderdaten können nicht geladen werden",
     "Remove empty appointment slots created before {fullDate} ?" : "Leere Zeitfenster und gebuchte Termine entfernen, die vor dem {fullDate} erstellt wurden?",
     "Remove empty slots and booked appointments created before {fullDate} ?" : "Leere Zeitfenster und gebuchte Termine entfernen, die vor dem {fullDate} erstellt wurden?",
