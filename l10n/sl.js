@@ -48,7 +48,6 @@ OC.L10N.register(
     "Yes, Cancel" : "Da, prekliči",
     "Yes, Change" : "Da, spremeni",
     "Action needed" : "Čaka na odziv",
-    "Your %s has been changed to %s" : "Vrsta sestanka %s je spremenjena v %s sestanek.",
     "All done." : "Končano!",
     "Info" : "Podrobnosti",
     "Link Expired …" : "Povezava je pretekla ...",

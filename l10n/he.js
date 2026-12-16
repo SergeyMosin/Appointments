@@ -50,7 +50,6 @@ OC.L10N.register(
     "Would you like to cancel appointment scheduled for %s ?" : "האם תרצו לבטל את הפגישה שתואמה ל%s?",
     "Yes, Cancel" : "כן, בטל",
     "Action needed" : "נדרשת פעולה",
-    "Your %s has been changed to %s" : "ה%s שונה ל%s",
     "All done." : "הכול הסתיים.",
     "Info" : "פרטים",
     "An email with additional details is on its way to you at %s" : "הודעת דוא״ל עם פרטים נוספים עושה את דרכה אליך אל %s",

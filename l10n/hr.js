@@ -44,7 +44,6 @@ OC.L10N.register(
     "Your appointment scheduled for %s is canceled." : "Dogovor zakazan za %s je otkazan.",
     "Your appointment is canceled." : "Vaš je dogovor otkazan.",
     "Action needed" : "Potrebna radnja",
-    "Your %s has been changed to %s" : "Vaš %s promijenjen je u %s",
     "All done." : "Završeno.",
     "Info" : "Informacije",
     "Link Expired …" : "Poveznica je istekla...",

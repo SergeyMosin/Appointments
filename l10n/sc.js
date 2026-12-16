@@ -44,7 +44,6 @@ OC.L10N.register(
     "Your appointment scheduled for %s is canceled." : "S'apuntamentu tuo marcadu pro%s est annulladu.",
     "Your appointment is canceled." : "S'apuntamentu tuo est annulladu.",
     "Action needed" : "Bisòngiat un'atzione",
-    "Your %s has been changed to %s" : "S'apuntamentu tuo%s est istadu mudadu a su %s",
     "All done." : "Fatu.",
     "Info" : "Informatziones",
     "Link Expired …" : "Ligòngiu iscadidu ...",

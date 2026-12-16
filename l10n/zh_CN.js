@@ -49,7 +49,6 @@ OC.L10N.register(
     "Your appointment is canceled." : "您的预约已取消。",
     "Action needed" : "需要操作",
     "Please Wait" : "请稍候",
-    "Your %s has been changed to %s" : "您的%s已被更改为%s",
     "All done." : "全部完成。",
     "Info" : "信息",
     "Link Expired …" : "链接已失效 ……",
