@@ -154,6 +154,12 @@ class BackendUtils
     public const PSN_PREFILL_INPUTS = "prefillInputs";
     public const PSN_PREFILLED_TYPE = "prefilledType";
     public const PSN_FORM_FINISH_TEXT = "formFinishText";
+    // allow booking multiple time slots in one form submission
+    public const PSN_MULTI_BOOK = "multiBook";
+    // max number of time slots per submission (string, like PSN_NWEEKS)
+    public const PSN_MULTI_BOOK_MAX = "multiBookMax";
+    // hard upper limit for PSN_MULTI_BOOK_MAX
+    public const MULTI_BOOK_HARD_MAX = 20;
 
     public const PAGES_ENABLED = "enabled";
     public const PAGES_LABEL = "label";
@@ -1224,6 +1230,8 @@ class BackendUtils
             // 0=show as regular inputs, 1=disable prefilled, 2=hide prefilled
             self::PSN_PREFILLED_TYPE => 0,
             self::PSN_FORM_FINISH_TEXT => '',
+            self::PSN_MULTI_BOOK => false,
+            self::PSN_MULTI_BOOK_MAX => '5',
 
             self::KEY_TMPL_DATA => [[], [], [], [], [], [], []],
             self::KEY_TMPL_INFO => [

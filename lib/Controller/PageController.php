@@ -11,8 +11,10 @@ use OC\Security\CSP\ContentSecurityPolicyNonceManager;
 use OCA\Appointments\AppInfo\Application;
 use OCA\Appointments\Backend\BackendManager;
 use OCA\Appointments\Backend\BackendUtils;
+use OCA\Appointments\Backend\DavListener;
 use OCA\Appointments\Backend\HintVar;
 use OCA\Appointments\Backend\IBackendConnector;
+use OCA\Appointments\MultiSlot\SlotSet;
 use OCA\Appointments\SendDataResponse;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\NotFoundResponse;
@@ -323,8 +325,11 @@ class PageController extends Controller
         list($userId, $pageId) = $this->utils->verifyToken($token);
 
         $pd = $this->request->getParam("d");
-        if ($userId === null || $pd === null || strlen($pd) > 512
-            || (($a = substr($pd, 0, 1)) !== '0') && $a !== '1' && $a !== '2' && $a !== '3') {
+        // '4' = confirm all (multi-slot booking), '5' = '4' + skip email verification
+        if ($userId === null || !is_string($pd) || strlen($pd) > 4096
+            || (($a = substr($pd, 0, 1)) !== '0') && $a !== '1' && $a !== '2' && $a !== '3' && $a !== '4' && $a !== '5'
+            || (strlen($pd) > 512 && $a !== '4' && $a !== '5')
+        ) {
             return new NotFoundResponse();
         }
 
@@ -344,6 +349,9 @@ class PageController extends Controller
         }
         $uri .= ".ics";
 
+        // anti-bot tokens carry the uri, a multi-slot "uri" (list of uris) is too long for that
+        $tknUri = $this->getCncfTokenUri($uri);
+
         // 'f' - final step, 'v' - verify intent, 'b' - bot
         $responseType = 'b'; // assume bot
 
@@ -355,13 +363,13 @@ class PageController extends Controller
             }
             $tkn = $this->request->getParam('t3');
             if ($tkn === null) {
-                $responseType = $a === '2'
+                $responseType = ($a === '2' || $a === '5')
                     ? 'f' // go to final step automatically if "Skip email verification step" is set
                     : 'v'; // verify that not a bot
             } elseif (is_string($tkn) && strlen($tkn) < 384 && strlen($tkn) > 32) {
                 $tknDecrypted = $this->utils->decrypt($tkn, $key);
                 if (!empty($tknDecrypted)) {
-                    $tknData = $this->decodeTkn($tknDecrypted, $uri);
+                    $tknData = $this->decodeTkn($tknDecrypted, $tknUri);
                     if ($tknData !== null && isset($tknData[3])) {
                         // if we are here, then most-likely not bot,
                         // but we still need to check vo expired/malicious tokens
@@ -384,7 +392,7 @@ class PageController extends Controller
                 if (is_string($tkn) && strlen($tkn) < 384 && strlen($tkn) > 32) {
                     // this an anti-bot request
                     $tknDecrypted = $this->utils->decrypt($tkn, $key);
-                    $tknData = $this->decodeTkn($tknDecrypted, $uri);
+                    $tknData = $this->decodeTkn($tknDecrypted, $tknUri);
                     if ($tknData !== null) {
                         if (!isset($tknData[2])) {
                             // create [2] (add tken)
@@ -456,6 +464,10 @@ class PageController extends Controller
         string $userId,
         bool   $embed): Response
     {
+        if ($action === '4') {
+            return $this->cncfVerifyIntentGroup($uri, $userId, $embed);
+        }
+
         $settings = $this->utils->getUserSettings();
 
         $otherCalId = "-1";
@@ -548,7 +560,7 @@ class PageController extends Controller
             if ($sts === 0) {
                 // we need to encrypt time
                 $tr_params['appt_t1'] = $this->utils->encrypt(
-                    ((int)(microtime(true) * 1000)) . chr(31) . $uri,
+                    ((int)(microtime(true) * 1000)) . chr(31) . $this->getCncfTokenUri($uri),
                     hex2bin($this->appConfig->getValueString(Application::APP_ID, 'hk'))
                 );
                 $tr_params['appt_cncf_delay'] = base64_encode($this->l->t("Please Wait"));
@@ -582,6 +594,10 @@ class PageController extends Controller
         string $pageId,
         bool   $embed): Response
     {
+
+        if ($action === '4' || $action === '5') {
+            return $this->cncfHandleGroupAction($action, $uri, $userId, $pageId, $embed);
+        }
 
         $settings = $this->utils->getUserSettings();
 
@@ -723,6 +739,209 @@ class PageController extends Controller
         return $this->makeCncfResponse($tr_params, $sts, $userId, $settings,
 //            // renderAs=base (embedded or preview when email validation step is skipped
             $a_base === true || $embed === true);
+    }
+
+    /**
+     * For regular (single appointment) links this is the uri itself.
+     * Multi-slot links contain a list of uris, use a hash for the anti-bot tokens instead.
+     */
+    private function getCncfTokenUri(string $uri): string
+    {
+        return strlen($uri) > 128 ? 'H' . hash('sha256', $uri) : $uri;
+    }
+
+    /**
+     * @param string $listUri chr(31) separated list of uris without extension + ".ics"
+     * @return string[]|null list of uris (with .ics extension)
+     */
+    private function splitGroupUri(string $listUri): ?array
+    {
+        if (!str_ends_with($listUri, '.ics')) {
+            return null;
+        }
+        $list = explode(chr(31), substr($listUri, 0, -4));
+        if (count($list) < 1 || count($list) > BackendUtils::MULTI_BOOK_HARD_MAX) {
+            return null;
+        }
+        $uris = [];
+        foreach ($list as $u) {
+            if ($u === '' || strlen($u) > 64 || preg_match('/[^a-zA-Z0-9\-]/', $u)) {
+                return null;
+            }
+            $uris[] = $u . '.ics';
+        }
+        return $uris;
+    }
+
+    private function cncfVerifyIntentGroup(string $uri, string $userId, bool $embed): Response
+    {
+        $settings = $this->utils->getUserSettings();
+
+        $cal_id = $this->utils->getMainCalId($userId, $this->bc);
+        $uris = $this->splitGroupUri($uri);
+        if ($cal_id === '-1' || $uris === null) {
+            return $this->pubErrResponse($userId, $embed);
+        }
+
+        $pending = [];
+        $confirmed = [];
+        foreach ($uris as $u) {
+            list($date_time, $state) = $this->utils->dataApptGetInfo($this->bc->getObjectData($cal_id, $u));
+            if ($date_time === null || $state === BackendUtils::PREF_STATUS_CANCELLED) {
+                continue;
+            }
+            if ($state === BackendUtils::PREF_STATUS_CONFIRMED) {
+                $confirmed[] = $date_time;
+            } else {
+                $pending[] = $date_time;
+            }
+        }
+
+        $tr_params = ['appt_c_more' => ''];
+        $sts = 0;
+        if (count($pending) === 0) {
+            if (count($confirmed) === 0) {
+                // all canceled or do not exist
+                $tr_params['appt_c_msg'] = $this->getPageText('', BackendUtils::PREF_STATUS_CANCELLED);
+            } else {
+                // TRANSLATORS Shown on the confirmation page of a multi-slot booking, followed by a list of date/times
+                $tr_params['appt_c_msg'] = $this->l->n('The following appointment is confirmed:', 'The following %n appointments are confirmed:', count($confirmed));
+                $tr_params['appt_c_list'] = $confirmed;
+            }
+        } else {
+            // TRANSLATORS Shown on the confirmation page of a multi-slot booking, followed by a list of date/times
+            $tr_params['appt_c_msg'] = $this->l->n('Please confirm the following appointment:', 'Please confirm the following %n appointments:', count($pending));
+            $tr_params['appt_c_list'] = $pending;
+            // TRANSLATORS This is a button label
+            $tr_params['appt_action_url_text'] = $this->l->n('Confirm', 'Confirm all', count($pending));
+            // TRANSLATORS Meaning the visitor need to click a button or take some other action to finalize/save something
+            $tr_params['appt_c_head'] = $this->l->t("Action needed");
+            $tr_params['appt_t1'] = $this->utils->encrypt(
+                ((int)(microtime(true) * 1000)) . chr(31) . $this->getCncfTokenUri($uri),
+                hex2bin($this->appConfig->getValueString(Application::APP_ID, 'hk'))
+            );
+            $tr_params['appt_cncf_delay'] = base64_encode($this->l->t("Please Wait"));
+        }
+
+        $res = $this->makeCncfResponse($tr_params, $sts, $userId, $settings, $embed);
+        $csp = $res->getContentSecurityPolicy();
+        if (!$csp) {
+            $csp = new \OCP\AppFramework\Http\ContentSecurityPolicy();
+        }
+        $csp->addAllowedWorkerSrcDomain('blob:');
+        $res->setContentSecurityPolicy($csp);
+        return $res;
+    }
+
+    /**
+     * Confirms all appointments of a multi-slot booking
+     * @param string $action '4' (confirm all) | '5' (confirm all + skip email verification)
+     */
+    private function cncfHandleGroupAction(
+        string $action,
+        string $uri,
+        string $userId,
+        string $pageId,
+        bool   $embed): Response
+    {
+        $settings = $this->utils->getUserSettings();
+
+        $cal_id = $this->utils->getMainCalId($userId, $this->bc);
+        if ($cal_id === '-1') {
+            return $this->pubErrResponse($userId, $embed);
+        }
+
+        $tr_params = ['appt_c_more' => ''];
+        $skip_evs_email = '';
+        $a_base = false;
+
+        if ($action === '5') {
+            // $uri = time(4 bytes) . email . chr(31) . uri1 . chr(31) . uri2 ... . '.ics'
+            $sp = strpos(substr($uri, 4), chr(31));
+            if ($sp === false) {
+                return $this->makeCncfResponse($tr_params, 1, $userId, $settings, $embed);
+            }
+            $ts = unpack('Lint', substr($uri, 0, 4))['int'];
+            if ($ts + 8 < time()) {
+                // link expired
+                return $this->makeCncfResponse($tr_params, 2, $userId, $settings, $embed);
+            }
+            $em = substr($uri, 4, $sp);
+            if (!$this->emailValidator->isValid($em)) {
+                return $this->makeCncfResponse($tr_params, 1, $userId, $settings, $embed);
+            }
+            $skip_evs_email = $em;
+            $uri = substr($uri, $sp + 1 + 4);
+            $a_base = true;
+            $tr_params['appt_c_more'] = $settings[BackendUtils::PSN_FORM_FINISH_TEXT];
+        }
+
+        $uris = $this->splitGroupUri($uri);
+        if ($uris === null) {
+            return $this->pubErrResponse($userId, $embed);
+        }
+
+        // Emails are handled by the DavListener... set the Hint
+        HintVar::setHint(HintVar::APPT_CONFIRM);
+
+        // With Talk/BBB integration every appointment gets its own meeting link,
+        // the regular (single) confirmation emails are used in that case.
+        $combineEmails = $settings[BackendUtils::TALK_ENABLED] !== true
+            && $settings[BackendUtils::BBB_ENABLED] !== true;
+        if ($combineEmails) {
+            HintVar::startCollecting();
+        }
+
+        $confirmed = [];
+        $firstConfirmed = null;
+        try {
+            foreach ($uris as $u) {
+                list($sts, $date_time, $attendeeName, $attendeeEmail) = $this->bc->confirmAttendee($userId, $pageId, $cal_id, $u);
+                if ($sts === 0 && !empty($date_time)) {
+                    $confirmed[] = $date_time;
+                    if ($firstConfirmed === null) {
+                        $firstConfirmed = [$u, $attendeeName, $attendeeEmail, $date_time];
+                    }
+                }
+            }
+        } finally {
+            if ($combineEmails) {
+                /** @var DavListener $davListener */
+                $davListener = \OC::$server->get(DavListener::class);
+                $davListener->sendCollected();
+            }
+        }
+
+        if (count($confirmed) === 0) {
+            return $this->makeCncfResponse($tr_params, 1, $userId, $settings, $a_base || $embed);
+        }
+
+        $customRedirectUrl = $this->getCustomRedirectUrl(
+            $settings,
+            true,
+            $firstConfirmed[0],
+            $firstConfirmed[1],
+            $firstConfirmed[2],
+            $firstConfirmed[3]
+        );
+        if ($customRedirectUrl !== '') {
+            return new RedirectResponse($customRedirectUrl);
+        }
+
+        // TRANSLATORS Shown on the confirmation page of a multi-slot booking, followed by a list of date/times
+        $msg = $this->l->n('The following appointment is confirmed:', 'The following %n appointments are confirmed:', count($confirmed));
+        $notBooked = $this->getNotBookedText();
+        if ($notBooked !== '') {
+            $msg = $notBooked . ' ' . $msg;
+        }
+        $tr_params['appt_c_msg'] = $msg;
+        $tr_params['appt_c_list'] = $confirmed;
+        if ($skip_evs_email !== '') {
+            // TRANSLATORS the '%s' is an email address
+            $tr_params['appt_c_list_after'] = $this->l->t("An email with additional details is on its way to you at %s", [$skip_evs_email]);
+        }
+
+        return $this->makeCncfResponse($tr_params, 0, $userId, $settings, $a_base || $embed);
     }
 
     private function makeCncfResponse(
@@ -917,6 +1136,41 @@ class PageController extends Controller
         // TODO: better error logging
         $maxPayloadLen = $settings[BackendUtils::CLS_TS_MODE] === BackendUtils::CLS_TS_MODE_TEMPLATE ? 512 : 127;
 
+        // Multi-slot booking: adatetime[] and title[] are arrays
+        $slotTokens = null;
+        $slotTitles = [];
+        if (isset($post['adatetime']) && is_array($post['adatetime'])) {
+            $multiMax = $this->getMultiBookMax($settings);
+            $slotTokens = array_values($post['adatetime']);
+            $titles = isset($post['title']) && is_array($post['title']) ? $post['title'] : [];
+            $tokenCount = count($slotTokens);
+            if ($multiMax === 0 || $tokenCount === 0 || $tokenCount > $multiMax
+                || count($slotTokens) !== count(array_unique($slotTokens, SORT_REGULAR))
+            ) {
+                return new RedirectResponse($bad_input_url);
+            }
+            foreach ($slotTokens as $i => $slotToken) {
+                $slotTitle = $titles[$i] ?? null;
+                if (!is_string($slotToken) || strlen($slotToken) > $maxPayloadLen
+                    || preg_match('/[^a-zA-Z0-9+\/=]/', $slotToken)
+                    || ($slotTitle !== null && (!is_string($slotTitle) || strlen($slotTitle) > 256
+                            || preg_match('/[^\PC ]/u', $slotTitle)))
+                ) {
+                    return new RedirectResponse($bad_input_url);
+                }
+                $slotTitles[$i] = $slotTitle;
+            }
+            // the first slot passes through the regular validation below
+            $post['adatetime'] = $slotTokens[0];
+            if ($slotTitles[0] !== null) {
+                $post['title'] = $slotTitles[0];
+            } else {
+                unset($post['title']);
+            }
+        } elseif (isset($post['title']) && is_array($post['title'])) {
+            return new RedirectResponse($bad_input_url);
+        }
+
         if (!isset($post['adatetime']) || strlen($post['adatetime']) > $maxPayloadLen
             || preg_match('/[^a-zA-Z0-9+\/=]/', $post['adatetime'])
 
@@ -1011,79 +1265,20 @@ class PageController extends Controller
         }
         // main cal_id is good...
 
-        $dc = $this->utils->decrypt($post['adatetime'], $key);
-        if (empty($dc) || (!str_contains($dc, '|') && $dc[0] !== "_")) {
+        if ($slotTokens !== null) {
+            return $this->bookMultipleSlots(
+                $userId, $pageId, $cal_id, $key, $post, $settings,
+                $slotTokens, $slotTitles, $embed,
+                $ok_uri, $bad_input_url, $server_err_url
+            );
+        }
+
+        $slot = $this->decodeSlotToken($post['adatetime'], $post['title'] ?? null, $userId, $pageId, $cal_id, $key);
+        if ($slot === null) {
             return new RedirectResponse($bad_input_url);
         }
-
-        $dcs = substr($dc, 0, 2);
-        if ($dcs === "_2") {
-            // template mode
-            // $dc = '_2'.ses_time. $sep. $token . $sep . $s_ts . $sep . $e_ts . $sep . $titleHash;
-            $dcParts = explode("\x1f", substr($dc, 2), 5);
-            if (count($dcParts) !== 5) {
-                return new RedirectResponse($bad_input_url);
-            }
-
-            $ti = intval($dcParts[0]);
-            $post['tmpl_token'] = $dcParts[1];
-            $post['tmpl_start_ts'] = $dcParts[2];
-            $post['tmpl_end_ts'] = $dcParts[3];
-
-            if (!empty($post['title']) &&
-                substr(hash('sha256', $dcParts[1] . $post['title'], true), 0, 24) === $dcParts[4]
-            ) {
-                $post['tmpl_title'] = str_replace(["\r", "\n"], '', $post['title']);
-            } else {
-                $post['tmpl_title'] = $this->l->t('Appointment');
-            }
-            $post['title'] = '';
-
-            // make new uri, it is needed for email, buttons, etc...
-            $o = strtoupper(hash("tiger128,4", $dc . "appointments app - srgdev.com" . $userId . rand() . $cal_id . $pageId));
-            $evt_uri = substr($o, 0, 9) . "-" .
-                substr($o, 9, 5) . "-" .
-                substr($o, 14, 5) . "-" .
-                substr($o, 19, 5) . "-ASM" .
-                substr($o, 24) . ".ics";
-
-        } elseif ($dcs === "_1") {
-            // external mode
-            // $dc='_'ts_mode(1byte)ses_time(4bytes)dates(8bytes)uri(no extension)
-
-            // unpack into $ti
-            $ti = intval(unpack("Lint", substr($dc, 2, 4))['int']);
-
-            // ...add dates and srcUri to $post var
-            $dates = unpack("L2int", substr($dc, 6, 8));
-            $post['ext_start'] = $dates['int1'];
-            $post['ext_end'] = $dates['int2'];
-            $post['ext_src_uri'] = substr($dc, 14) . ".ics";
-
-            // make new uri, it is needed for email, buttons, etc...
-            $o = strtoupper(hash("tiger128,4", $dc . "appointments app - srgdev.com" . $userId . rand() . $cal_id . $post['ext_start'] . $post['ext_end']));
-            $evt_uri = substr($o, 0, 9) . "-" .
-                substr($o, 9, 5) . "-" .
-                substr($o, 14, 5) . "-" .
-                substr($o, 19, 5) . "-ASM" .
-                substr($o, 24) . ".ics";
-
-        } elseif (($da = explode('|', $dc)) && count($da) === 2) {
-            // manual mode,
-            //$da=Session start(time()).'|'.object uri
-            $ti = intval($da[0]);// session start, 15 minute max
-            $evt_uri = $da[1];
-        } else {
-            $evt_uri = "";
-            $ti = 0;// fail below
-        }
-
-        $ts = time();
-
-        if ($ts < $ti || $ts > $ti + 900
-            || strlen($evt_uri) > 64) {
-            return new RedirectResponse($bad_input_url);
-        }
+        $post = array_merge($post, $slot['post']);
+        $evt_uri = $slot['evt_uri'];
 
         $skip_evs = $settings[BackendUtils::EML_SKIP_EVS];
 
@@ -1122,6 +1317,216 @@ class PageController extends Controller
                         pack('L', time()) . $post['email'] . chr(31) . $raw_btkn,
                         $key)
                 );
+        }
+
+        return new RedirectResponse($uri);
+    }
+
+    /**
+     * Decrypts and validates one time slot token (the "adatetime" form value).
+     *
+     * @return array|null ['post' => array (values to merge into $post), 'evt_uri' => string,
+     *                     'start' => int|null, 'end' => int|null] or null on bad input
+     */
+    private function decodeSlotToken(string $adatetime, ?string $title, string $userId, string $pageId, string $cal_id, string $key): ?array
+    {
+        $dc = $this->utils->decrypt($adatetime, $key);
+        if (empty($dc) || (!str_contains($dc, '|') && $dc[0] !== "_")) {
+            return null;
+        }
+
+        $add = [];
+        $start = null;
+        $end = null;
+
+        $dcs = substr($dc, 0, 2);
+        if ($dcs === "_2") {
+            // template mode
+            // $dc = '_2'.ses_time. $sep. $token . $sep . $s_ts . $sep . $e_ts . $sep . $titleHash;
+            $dcParts = explode("\x1f", substr($dc, 2), 5);
+            if (count($dcParts) !== 5) {
+                return null;
+            }
+
+            $ti = intval($dcParts[0]);
+            $add['tmpl_token'] = $dcParts[1];
+            $add['tmpl_start_ts'] = $dcParts[2];
+            $add['tmpl_end_ts'] = $dcParts[3];
+
+            if (!empty($title) &&
+                substr(hash('sha256', $dcParts[1] . $title, true), 0, 24) === $dcParts[4]
+            ) {
+                $add['tmpl_title'] = str_replace(["\r", "\n"], '', $title);
+            } else {
+                $add['tmpl_title'] = $this->l->t('Appointment');
+            }
+            $add['title'] = '';
+
+            $start = intval($dcParts[2]);
+            $end = intval($dcParts[3]);
+
+            // make new uri, it is needed for email, buttons, etc...
+            $o = strtoupper(hash("tiger128,4", $dc . "appointments app - srgdev.com" . $userId . rand() . $cal_id . $pageId));
+            $evt_uri = substr($o, 0, 9) . "-" .
+                substr($o, 9, 5) . "-" .
+                substr($o, 14, 5) . "-" .
+                substr($o, 19, 5) . "-ASM" .
+                substr($o, 24) . ".ics";
+
+        } elseif ($dcs === "_1") {
+            // external mode
+            // $dc='_'ts_mode(1byte)ses_time(4bytes)dates(8bytes)uri(no extension)
+
+            // unpack into $ti
+            $ti = intval(unpack("Lint", substr($dc, 2, 4))['int']);
+
+            // ...add dates and srcUri to $post var
+            $dates = unpack("L2int", substr($dc, 6, 8));
+            $add['ext_start'] = $dates['int1'];
+            $add['ext_end'] = $dates['int2'];
+            $add['ext_src_uri'] = substr($dc, 14) . ".ics";
+
+            $start = $dates['int1'];
+            $end = $dates['int2'];
+
+            // make new uri, it is needed for email, buttons, etc...
+            $o = strtoupper(hash("tiger128,4", $dc . "appointments app - srgdev.com" . $userId . rand() . $cal_id . $add['ext_start'] . $add['ext_end']));
+            $evt_uri = substr($o, 0, 9) . "-" .
+                substr($o, 9, 5) . "-" .
+                substr($o, 14, 5) . "-" .
+                substr($o, 19, 5) . "-ASM" .
+                substr($o, 24) . ".ics";
+
+        } elseif (($da = explode('|', $dc)) && count($da) === 2) {
+            // manual mode,
+            //$da=Session start(time()).'|'.object uri
+            $ti = intval($da[0]);// session start, 15 minute max
+            $evt_uri = $da[1];
+        } else {
+            $evt_uri = "";
+            $ti = 0;// fail below
+        }
+
+        $ts = time();
+
+        if ($ts < $ti || $ts > $ti + 900
+            || strlen($evt_uri) > 64) {
+            return null;
+        }
+
+        return [
+            'post' => $add,
+            'evt_uri' => $evt_uri,
+            'start' => $start,
+            'end' => $end,
+        ];
+    }
+
+    /**
+     * @return int 0 = multi-slot booking is disabled for this page, otherwise max number of slots
+     */
+    private function getMultiBookMax(array $settings): int
+    {
+        if ($settings[BackendUtils::PSN_MULTI_BOOK] !== true
+            || ($settings[BackendUtils::CLS_TS_MODE] !== BackendUtils::CLS_TS_MODE_TEMPLATE
+                && $settings[BackendUtils::CLS_TS_MODE] !== BackendUtils::CLS_TS_MODE_EXTERNAL)
+        ) {
+            return 0;
+        }
+        $max = intval($settings[BackendUtils::PSN_MULTI_BOOK_MAX]);
+        return max(2, min($max, BackendUtils::MULTI_BOOK_HARD_MAX));
+    }
+
+    /**
+     * Books several time slots for one attendee (one form submission).
+     * Slots that are not available anymore are skipped, the attendee is
+     * informed about the number of skipped slots.
+     */
+    private function bookMultipleSlots(
+        string $userId,
+        string $pageId,
+        string $cal_id,
+        string $key,
+        array  $post,
+        array  $settings,
+        array  $slotTokens,
+        array  $slotTitles,
+        bool   $embed,
+        string $ok_uri,
+        string $bad_input_url,
+        string $server_err_url
+    ): RedirectResponse {
+
+        $slots = [];
+        foreach ($slotTokens as $i => $slotToken) {
+            $slot = $this->decodeSlotToken($slotToken, $slotTitles[$i] ?? null, $userId, $pageId, $cal_id, $key);
+            if ($slot === null || $slot['start'] === null) {
+                return new RedirectResponse($bad_input_url);
+            }
+            $slots[] = $slot;
+        }
+
+        if (!SlotSet::isValid($slots)) {
+            return new RedirectResponse($bad_input_url);
+        }
+
+        $skip_evs = $settings[BackendUtils::EML_SKIP_EVS];
+
+        // Emails are handled by the DavListener...
+        HintVar::setHint($skip_evs ? HintVar::APPT_SKIP : HintVar::APPT_BOOK);
+        if (!$skip_evs) {
+            // ... one combined email for all slots
+            HintVar::startCollecting();
+        }
+
+        $post['_page_id'] = $pageId;
+        $post['_embed'] = $embed === true ? "1" : "0";
+
+        $booked = [];
+        $failed = 0;
+        $raceDetected = false;
+        try {
+            foreach ($slots as $slot) {
+                $r = $this->bc->setAttendee($userId, $cal_id, $slot['evt_uri'], array_merge($post, $slot['post']));
+                if ($r > 0) {
+                    $this->logger->warning("setAttendee error status (multi-slot booking): " . $r);
+                    $failed++;
+                    if ($r === 1) {
+                        $raceDetected = true;
+                    }
+                } else {
+                    $booked[] = $slot['evt_uri'];
+                }
+            }
+        } finally {
+            if (!$skip_evs) {
+                /** @var DavListener $davListener */
+                $davListener = \OC::$server->get(DavListener::class);
+                $davListener->sendCollected();
+            }
+        }
+
+        if (count($booked) === 0) {
+            // &r=1 means there was a race and someone else has booked that slot
+            return new RedirectResponse($server_err_url . ($raceDetected ? "&r=1" : "") . "&eml=1");
+        }
+
+        $nfParam = $failed > 0 ? "&nf=" . $failed : "";
+
+        if ($skip_evs === false) {
+            $uri = $ok_uri . $nfParam . "&d=" . urlencode(
+                    $this->utils->encrypt(pack('L', time()) . $post['email'], $key)
+                );
+        } else {
+            // confirm all booked slots right away, @see cncf() action '5'
+            $btkns = array_map(function ($u) {
+                return substr($u, 0, -4);
+            }, $booked);
+            $uri = "cncf?d=5" . urlencode(
+                    $this->utils->encrypt(
+                        pack('L', time()) . $post['email'] . chr(31) . implode(chr(31), $btkns),
+                        $key)
+                ) . $nfParam;
         }
 
         return new RedirectResponse($uri);
@@ -1272,6 +1677,10 @@ class PageController extends Controller
                     if ($this->emailValidator->isValid($em)) {
                         $tmpl = 'public/thanks';
                         $param['appt_c_msg'] = $this->l->t("We have sent an email to %s, please open it and click on the confirmation link to finalize your appointment request", [$em]);
+                        $notBooked = $this->getNotBookedText();
+                        if ($notBooked !== '') {
+                            $param['appt_c_msg'] = $notBooked . ' ' . $param['appt_c_msg'];
+                        }
                         $param['appt_c_more'] = $settings[BackendUtils::PSN_FORM_FINISH_TEXT];
                         $rs = 200;
                     }
@@ -1302,6 +1711,19 @@ class PageController extends Controller
         $tr->setParams($param);
         $tr->setStatus($rs);
         return $tr;
+    }
+
+    /**
+     * Multi-slot booking: info about slots that could not be booked (taken in the meantime)
+     */
+    private function getNotBookedText(): string
+    {
+        $nf = intval($this->request->getParam('nf', '0'));
+        if ($nf < 1 || $nf > BackendUtils::MULTI_BOOK_HARD_MAX) {
+            return '';
+        }
+        // TRANSLATORS Shown after a multi-slot booking when some of the selected time slots were booked by someone else in the meantime
+        return $this->l->n('%n of the selected appointments could not be booked because it is no longer available.', '%n of the selected appointments could not be booked because they are no longer available.', $nf);
     }
 
     private function showForm(string $render, string $uid, string $pageId): Response
@@ -1445,7 +1867,8 @@ class PageController extends Controller
             BackendUtils::PSN_TIME2 . ":0" . '.' .
             BackendUtils::PSN_END_TIME . ":1" . '.' .
             BackendUtils::PSN_PREFILL_INPUTS . ":" . $settings[BackendUtils::PSN_PREFILL_INPUTS] . '.' .
-            BackendUtils::PSN_PREFILLED_TYPE . ":" . $settings[BackendUtils::PSN_PREFILLED_TYPE];
+            BackendUtils::PSN_PREFILLED_TYPE . ":" . $settings[BackendUtils::PSN_PREFILLED_TYPE] . '.' .
+            BackendUtils::PSN_MULTI_BOOK_MAX . ":" . $this->getMultiBookMax($settings);
 
         // GDPR
         $params['appt_gdpr'] = $settings[BackendUtils::PSN_GDPR];

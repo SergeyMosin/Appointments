@@ -89,6 +89,8 @@ export const useSettingsStore = defineStore('settings', {
 			prefillInputs: 0,
 			prefilledType: 0,
 			formFinishText: '',
+			multiBook: false,
+			multiBookMax: '5',
 			metaNoIndex: false,
 			pageStyle: '',
 			useNcTheme: false,

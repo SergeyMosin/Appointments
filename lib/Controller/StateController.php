@@ -396,6 +396,14 @@ class StateController extends Controller
     {
         return match ($prop) {
 
+            BackendUtils::PSN_MULTI_BOOK_MAX => function ($value, $pageId, $key): array {
+                $max = intval($value);
+                if ((string)$max !== $value || $max < 2 || $max > BackendUtils::MULTI_BOOK_HARD_MAX) {
+                    return [Http::STATUS_BAD_REQUEST, ''];
+                }
+                return [Http::STATUS_OK, ''];
+            },
+
             BackendUtils::PAGE_ENABLED => function ($value, $pageId, $key): array {
                 if ($value === false) {
                     return [Http::STATUS_OK, ''];

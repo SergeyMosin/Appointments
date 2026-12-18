@@ -3,6 +3,13 @@
 	window.addEventListener('DOMContentLoaded', formReady)
 	window.addEventListener('pageshow', resetForm);
 
+	// multi-slot booking state, max === 0 means disabled
+	const multi = {
+		max: 0,
+		/** @type {{idx:number, d:string, label:string}[]} */
+		sel: []
+	}
+
 	function formReady() {
 		let gdpr = document.getElementById('appt_gdpr_id')
 		if (gdpr !== null) {
@@ -19,8 +26,12 @@
 		}, 1000)
 
 		const pso = makePso(f.getAttribute("data-pps"))
+		multi.max = pso[PPS_MULTI_MAX] > 0 ? pso[PPS_MULTI_MAX] : 0
 		prefillFields(pso)
 		makeDpu(pso)
+		if (multi.max > 0) {
+			makeMultiList()
+		}
 		document.getElementById("srgdev-ncfp_sel-dummy").addEventListener("click", selClick)
 		document.getElementById("srgdev-ncfp_sel-dummy").addEventListener("keyup", function (evt) {
 			if (isSpaceKey(evt)) {
@@ -51,6 +62,11 @@
 			}
 			document.getElementById("srgdev-ncfp_fbtn-spinner").style.display = "none"
 			document.getElementById("srgdev-ncfp_fbtn").disabled = false
+			if (multi.max > 0) {
+				document.querySelectorAll('input[data-multi-slot]').forEach(elm => elm.remove())
+				document.getElementById('srgdev-ncfp_sel-hidden').setAttribute('name', 'adatetime')
+				multiClear()
+			}
 		}
 	}
 
@@ -245,7 +261,27 @@
 		el.value = tzi
 		this.appendChild(el)
 
-		if (title) {
+		if (multi.max > 0 && multi.sel.length > 1) {
+			// multi-slot booking: adatetime[] and title[]
+			const hidden = document.getElementById("srgdev-ncfp_sel-hidden")
+			hidden.removeAttribute('name')
+			multi.sel.forEach(item => {
+				const ref = hidden.dataRef[item.idx]
+				el = document.createElement("input")
+				el.type = "hidden"
+				el.name = "adatetime[]"
+				el.value = ref.d
+				el.setAttribute('data-multi-slot', '')
+				this.appendChild(el)
+
+				el = document.createElement("input")
+				el.type = "hidden"
+				el.name = "title[]"
+				el.value = ref.t || ''
+				el.setAttribute('data-multi-slot', '')
+				this.appendChild(el)
+			})
+		} else if (title) {
 			el = document.createElement("input")
 			el.type = "hidden"
 			el.name = "title"
@@ -275,6 +311,7 @@
 			&& (evt.target.nodeName.toUpperCase() !== "DIV"
 				&& evt.target.nodeName.toUpperCase() !== "SPAN"
 				&& evt.target.id !== 'srgdev-dpu_tz-picker'
+				&& evt.target.id !== 'srgdev-dpu_multi-done'
 			)) {
 			// (Re)set focus to first available
 			document.getElementById("srgdev-dpu_main-date").firstAvailble.focus()
@@ -368,6 +405,10 @@
 				const elm = document.createElement("span")
 				elm.className = tuClass
 				elm.dpuClickID = item.dpuClickID
+				if (multi.max > 0) {
+					markMultiElm(elm, item.dpuClickID,
+						item.dur ? item.dur.map(d => d.dpuClickID) : undefined)
+				}
 
 				if (item.dur) {
 					// multiple durations (expandable/accordion)
@@ -437,6 +478,9 @@
 					const elm = document.createElement("span")
 					elm.className = 'srgdev-dpu-time-md-sub'
 					elm.dpuClickID = item.dpuClickID
+					if (multi.max > 0) {
+						markMultiElm(elm, item.dpuClickID)
+					}
 
 					elm.timeAt = timeAt
 					elm.appendChild(document.createTextNode(item.time))
@@ -451,6 +495,9 @@
 					t.appendChild(elm)
 				}
 
+			} else if (multi.max > 0) {
+				// multi-slot booking: toggle, keep the picker open
+				multiToggle(t)
 			} else {
 
 				// single duration or already expanded
@@ -671,6 +718,7 @@
 	const PPS_WEEKEND = "showWeekends";
 	const PPS_TIME2 = "time2Cols";
 	const PPS_END_TIME = "endTime";
+	const PPS_MULTI_MAX = "multiBookMax";
 
 	const getFormatters = function (lang, btz, hasIntl) {
 
@@ -1001,6 +1049,7 @@
 
 			dta.push({
 				rts: ts,
+				ets: md.getTime(),
 				d: ds.substring(sp, sp2),
 				t: ds.substring(sp2 + 2), // +2 is for ":_",
 				dur: dur,
@@ -1024,6 +1073,9 @@
 		let lcd = document.getElementById(mainDateElmId)
 		if (lcd !== null) {
 			// time zone changed
+			if (multi.max > 0) {
+				multiClear()
+			}
 			while (lcd.firstChild) {
 				lcd.removeChild(lcd.lastChild)
 			}
@@ -1079,6 +1131,10 @@
 				cont.appendChild(makeTzPicker(pso, lang, btz))
 			}
 
+			if (multi.max > 0) {
+				cont.appendChild(makeMultiFooter(s))
+			}
+
 			// close button is added last because we want it last for keyboard focus
 			const btn = document.createElement('div')
 			btn.id = "srgdev-dpu_main-hdr-icon"
@@ -1119,6 +1175,181 @@
 			lcdBF.curDP = ti
 			prevNextDPU(lcdBF)
 		}
+	}
+
+	// ---- multi-slot booking ----
+
+	function multiTr(key, def) {
+		const s = document.getElementById('srgdev-ncfp_sel-hidden')
+		return s.hasAttribute(key) ? s.getAttribute(key) : def
+	}
+
+	/**
+	 * @param {HTMLElement} elm
+	 * @param {number} idx
+	 * @param {number[]|undefined} subIdx - multiple durations (accordion) items
+	 */
+	function markMultiElm(elm, idx, subIdx = undefined) {
+		let selected = multi.sel.some(item => item.idx === idx)
+		if (!selected && subIdx !== undefined) {
+			selected = multi.sel.some(item => subIdx.includes(item.idx))
+		}
+		if (selected) {
+			elm.classList.add('srgdev-dpu-time-selected')
+		} else {
+			elm.classList.remove('srgdev-dpu-time-selected')
+		}
+		if (subIdx === undefined && elm.itemData === undefined) {
+			elm.setAttribute('aria-pressed', selected ? 'true' : 'false')
+		}
+	}
+
+	function multiRefreshMarks() {
+		const timeCont = document.getElementById("srgdev-dpu_main-time")
+		if (!timeCont) return
+		timeCont.querySelectorAll('[tabindex]').forEach(elm => {
+			if (elm.dpuClickID !== undefined) {
+				markMultiElm(elm, elm.dpuClickID,
+					elm.itemData && elm.itemData.dur ? elm.itemData.dur.map(d => d.dpuClickID) : undefined)
+			}
+		})
+	}
+
+	function multiToggle(t) {
+		const hidden = document.getElementById('srgdev-ncfp_sel-hidden')
+		const idx = t.dpuClickID
+		const ref = hidden.dataRef[idx]
+
+		const pos = multi.sel.findIndex(item => item.idx === idx)
+		if (pos !== -1) {
+			multi.sel.splice(pos, 1)
+		} else {
+			// selecting an overlapping time slot (ex: another duration at the same time) replaces the old selection
+			multi.sel = multi.sel.filter(item => {
+				const sRef = hidden.dataRef[item.idx]
+				return !(ref.rts < sRef.ets && sRef.rts < ref.ets)
+			})
+			if (multi.sel.length >= multi.max) {
+				multiInfo(multiTr('data-tr-max', 'Maximum number of appointments reached'))
+				return
+			}
+			const dm = t.parentElement.getAttribute('data-dm') || ''
+			multi.sel.push({
+				idx: idx,
+				d: ref.d,
+				label: dm + ', ' + ref.time + (ref.t ? ' (' + ref.t + ')' : '')
+			})
+			multi.sel.sort((a, b) => hidden.dataRef[a.idx].rts - hidden.dataRef[b.idx].rts)
+		}
+		multiInfo('')
+		multiRefreshMarks()
+		multiUpdate()
+	}
+
+	function multiClear() {
+		multi.sel = []
+		multiRefreshMarks()
+		multiUpdate()
+	}
+
+	function multiInfo(txt) {
+		const elm = document.getElementById('srgdev-dpu_multi-info')
+		if (elm) {
+			elm.textContent = txt
+		}
+	}
+
+	function multiUpdate() {
+		const hidden = document.getElementById('srgdev-ncfp_sel-hidden')
+		const dummy = document.getElementById('srgdev-ncfp_sel-dummy')
+		const n = multi.sel.length
+
+		// the first selection is used by the regular single slot logic (validation, tzi, ...)
+		if (n === 0) {
+			hidden.value = ''
+			hidden.selectedIndex = -1
+			dummy.value = ''
+			dummy.removeAttribute('title')
+		} else {
+			const first = multi.sel[0]
+			hidden.value = first.d
+			hidden.selectedIndex = first.idx
+			dummy.value = n === 1
+				? first.label
+				: multiTr('data-tr-selected', 'Selected') + ': ' + n
+			dummy.removeAttribute('err')
+		}
+
+		const counter = document.getElementById('srgdev-dpu_multi-count')
+		if (counter) {
+			counter.textContent = multiTr('data-tr-selected', 'Selected') + ': ' + n + ' / ' + multi.max
+		}
+
+		const list = document.getElementById('srgdev-ncfp_sel-list')
+		if (list) {
+			while (list.firstChild) {
+				list.removeChild(list.lastChild)
+			}
+			multi.sel.forEach(item => {
+				const li = document.createElement('li')
+				li.appendChild(document.createTextNode(item.label))
+				const btn = document.createElement('button')
+				btn.type = 'button'
+				btn.className = 'srgdev-ncfp-sel-list-rm'
+				btn.setAttribute('aria-label', multiTr('data-tr-remove', 'Remove') + ': ' + item.label)
+				btn.title = multiTr('data-tr-remove', 'Remove')
+				btn.appendChild(document.createTextNode('×'))
+				btn.addEventListener('click', function (evt) {
+					evt.preventDefault()
+					multi.sel = multi.sel.filter(s => s.idx !== item.idx)
+					multiInfo('')
+					multiRefreshMarks()
+					multiUpdate()
+				})
+				li.appendChild(btn)
+				list.appendChild(li)
+			})
+		}
+	}
+
+	function makeMultiList() {
+		const list = document.createElement('ul')
+		list.id = 'srgdev-ncfp_sel-list'
+		list.className = 'srgdev-ncfp-sel-list'
+		const selCont = document.getElementById('srgdev-ncfp_sel_cont')
+		selCont.parentElement.insertBefore(list, selCont.nextSibling)
+		multiUpdate()
+	}
+
+	/**
+	 * @param {HTMLElement} s - hidden input (translations)
+	 */
+	function makeMultiFooter(s) {
+		const footer = document.createElement('div')
+		footer.id = 'srgdev-dpu_multi-footer'
+
+		const info = document.createElement('span')
+		info.id = 'srgdev-dpu_multi-info'
+		info.setAttribute('aria-live', 'polite')
+		footer.appendChild(info)
+
+		const counter = document.createElement('span')
+		counter.id = 'srgdev-dpu_multi-count'
+		counter.setAttribute('aria-live', 'polite')
+		footer.appendChild(counter)
+
+		const done = document.createElement('button')
+		done.type = 'button'
+		done.id = 'srgdev-dpu_multi-done'
+		done.className = 'primary'
+		done.appendChild(document.createTextNode(multiTr('data-tr-done', 'Done')))
+		done.addEventListener('click', function (evt) {
+			evt.preventDefault()
+			evt.stopPropagation()
+			selClose(null)
+		})
+		footer.appendChild(done)
+		return footer
 	}
 
 	/**

@@ -722,6 +722,33 @@ class DavListener implements IEventListener
             );
         }
 
+        if (HintVar::isCollecting()
+            && ($hint === HintVar::APPT_BOOK || $hint === HintVar::APPT_CONFIRM)
+            && !$isDelete
+        ) {
+            // Multi-slot booking: do not send the email now, collect the info
+            // and send one combined email later, @see sendCollected()
+            HintVar::collect([
+                'hint' => $hint,
+                'userId' => $userId,
+                'pageId' => $pageId,
+                'embed' => $embed,
+                'uri' => $objectData['uri'],
+                'dateTime' => $date_time,
+                'dtStart' => $evt->DTSTART->getDateTime(),
+                'title' => $doc ? $this->cleanSlotTitle($doc->title) : '',
+                'attendeeTzi' => $doc
+                    ? $doc->attendeeTimezone
+                    : $evt->{BackendUtils::TZI_PROP}->getValue(),
+                'organizerTz' => $utz->getName(),
+                'toName' => $to_name,
+                'toEmail' => $to_email,
+                'omInfo' => isset($evt->DESCRIPTION) ? $evt->DESCRIPTION->getValue() : '',
+                'ics' => $cd,
+            ]);
+            return;
+        }
+
         list($org_email, $org_name, $org_phone) = $this->getOrgInfo();
 
         $is_cancelled = false;
@@ -1321,6 +1348,344 @@ class DavListener implements IEventListener
         }
     }
 
+
+    /**
+     * Sends one combined email (to the attendee and, if enabled, to the organizer)
+     * for all items collected while HintVar::isCollecting() was true.
+     * Used for multi-slot bookings, @see PageController::showFormPost()
+     *
+     * @return int number of appointments included in the email(s)
+     */
+    public function sendCollected(): int
+    {
+        $items = HintVar::stopCollecting();
+        $count = count($items);
+        if ($count === 0) {
+            return 0;
+        }
+
+        $first = $items[0];
+        $hint = $first['hint'];
+        $userId = $first['userId'];
+        $pageId = $first['pageId'];
+        $embed = $first['embed'];
+        $to_name = $first['toName'];
+        $to_email = $first['toEmail'];
+
+        // sort by start time
+        usort($items, function ($a, $b) {
+            return $a['dtStart'] <=> $b['dtStart'];
+        });
+
+        $utils = $this->utils;
+        if ($utils->loadSettingsForUserAndPage($userId, $pageId) === false) {
+            return 0;
+        }
+        $settings = $utils->getUserSettings();
+
+        list($org_email, $org_name, $org_phone) = $this->getOrgInfo();
+
+        $tmpl = $this->getEmailTemplate();
+        $om_prefix = '';
+
+        // group link: "confirm all"
+        $uris = [];
+        foreach ($items as $item) {
+            $uris[] = substr($item['uri'], 0, -4);
+        }
+        list($grp_url, $grp_tkn) = $this->makeBtnInfo(
+            $userId, $pageId, $embed,
+            implode(chr(31), $uris) . '.ics',
+            $this->appConfig);
+
+        if ($hint === HintVar::APPT_BOOK) {
+            // TRANSLATORS Subject for email, Ex: {{Organization Name}} appointments (action needed)
+            $tmpl->setSubject($this->l10N->n('%s appointment (action needed)', '%s appointments (action needed)', $count, [$org_name]));
+            $tmpl->addHeading(" "); // spacer
+            $tmpl->addBodyText(...$this->formatEmailBodyHtml([
+                // TRANSLATORS First line of email, Ex: Dear {{Customer Name}},
+                $this->l10N->t("Dear %s,", [$to_name])
+            ]));
+            $tmpl->addBodyText(...$this->formatEmailBodyHtml([
+                // TRANSLATORS Main part of email, Ex: The following {{Organization Name}} appointments are awaiting your confirmation:
+                $this->l10N->n('The following %1$s appointment is awaiting your confirmation:', 'The following %n %1$s appointments are awaiting your confirmation:', $count, [$org_name])
+            ]));
+        } else {
+            // TRANSLATORS Subject for email, Ex: {{Organization Name}} appointments are confirmed
+            $tmpl->setSubject($this->l10N->n('%s appointment is confirmed', '%s appointments are confirmed', $count, [$org_name]));
+            $tmpl->addHeading(" "); // spacer
+            $tmpl->addBodyText(...$this->formatEmailBodyHtml([$to_name . ","]));
+            $tmpl->addBodyText(...$this->formatEmailBodyHtml([
+                // TRANSLATORS Main part of email, Ex: The following {{Organization Name}} appointments are now confirmed:
+                $this->l10N->n('The following %1$s appointment is now confirmed:', 'The following %n %1$s appointments are now confirmed:', $count, [$org_name])
+            ]));
+        }
+
+        // list of appointments, each with its own cancel link
+        foreach ($items as $item) {
+            list($btn_url, $btn_tkn) = $this->makeBtnInfo(
+                $userId, $pageId, $embed, $item['uri'], $this->appConfig);
+            $cnl_url = $btn_url . '0' . $btn_tkn;
+
+            $txt = $item['dateTime'];
+            if (!empty($item['title'])) {
+                $txt .= ' – ' . $item['title'];
+            }
+            // TRANSLATORS Link text next to an appointment in a list of appointments
+            $cnl_txt = $this->l10N->t('Cancel this appointment');
+            $tmpl->addBodyListItem(
+                '<span style="color: #222222">' . htmlspecialchars($txt, ENT_NOQUOTES)
+                . '</span> <a style="color: #989898;font-size: 80%" href="' . $cnl_url . '">' . htmlspecialchars($cnl_txt, ENT_NOQUOTES) . '</a>',
+                '', '',
+                $txt . ' – ' . $cnl_txt . ': ' . $cnl_url
+            );
+        }
+
+        if ($hint === HintVar::APPT_BOOK) {
+            // TRANSLATORS Button text, confirms all appointments listed in the email
+            $tmpl->addBodyButton($this->l10N->n('Confirm', 'Confirm all', $count), $grp_url . '4' . $grp_tkn);
+
+            if (!empty($settings[BackendUtils::EML_VLD_TXT])) {
+                $this->addMoreEmailText($tmpl, $settings[BackendUtils::EML_VLD_TXT]);
+            }
+
+            if ($settings[BackendUtils::EML_CANCEL_PENDING_HOURS] > 0) {
+                $tmpl->addBodyText(...$this->formatEmailBodyHtml([
+                    // TRANSLATORS Part of email body, Ex: Important: If not confirmed within 2 hours, these appointments will be automatically cancelled.
+                    $this->l10N->n('Important: If not confirmed within %n hour, these appointments will be automatically cancelled.', 'Important: If not confirmed within %n hours, these appointments will be automatically cancelled.', $settings[BackendUtils::EML_CANCEL_PENDING_HOURS])
+                ]));
+            }
+
+            if ($settings[BackendUtils::EML_MREQ]) {
+                $om_prefix = 'pending';
+            }
+        } else {
+            if (!empty($settings[BackendUtils::EML_CNF_TXT])) {
+                $this->addMoreEmailText($tmpl, $settings[BackendUtils::EML_CNF_TXT]);
+            }
+            if ($settings[BackendUtils::EML_MCONF]) {
+                $om_prefix = 'confirmed';
+            }
+        }
+
+        $this->finalizeEmailText($tmpl, '');
+
+        $msg = $this->mailer->createMessage();
+        $this->setFromAddress($msg, $userId, $org_email, $org_name);
+        $msg->setTo([$to_email]);
+        $msg->useTemplate($tmpl);
+
+        if ($hint === HintVar::APPT_CONFIRM && $settings[BackendUtils::EML_ICS] === true) {
+            $ics = $this->makeCombinedIcs($items, $settings, $org_name, $org_phone);
+            if ($ics !== '') {
+                $msg->attach($this->mailer->createAttachment(
+                    $ics, 'appointments.ics', 'text/calendar; method=PUBLISH'));
+            }
+        }
+
+        try {
+            $this->mailer->send($msg);
+        } catch (\Exception $e) {
+            $this->logger->error("Can not send email to " . $to_email);
+            $this->logger->error($e->getMessage());
+            return 0;
+        }
+
+        if ($om_prefix !== '') {
+            $this->sendCollectedToOrganizer($items, $om_prefix, $userId, $settings, $org_email);
+        }
+
+        // advanced/extensions (same as single appointments)
+        if ($hint === HintVar::APPT_CONFIRM) {
+            $filePath = $this->appConfig->getValueString(Application::APP_ID, substr('ext_notify_' . $userId, 0, 64));
+            if ($filePath !== "") {
+                foreach ($items as $item) {
+                    $this->extNotify([
+                        'eventType' => 0,
+                        'dateTime' => $item['dtStart'],
+                        'attendeeName' => $to_name,
+                        'attendeeEmail' => $to_email,
+                        'attendeeTel' => $this->getPhoneFromDescription($item['omInfo']),
+                        'pageId' => $pageId
+                    ], $userId, $filePath);
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * stored titles are prefixed with "_", the default title is not interesting in a list
+     */
+    private function cleanSlotTitle(string $title): string
+    {
+        $title = trim(ltrim($title, '_'));
+        if ($title === '' || $title === $this->l10N->t('Appointment')) {
+            return '';
+        }
+        return $title;
+    }
+
+    private function sendCollectedToOrganizer(array $items, string $type, string $userId, array $settings, string $org_email): void
+    {
+        $utils = $this->utils;
+
+        if (empty($this->config->getSystemValue('force_language', false))) {
+            $userLang = $this->config->getUserValue($userId, 'core', 'lang', null);
+            $userLocale = $this->config->getUserValue($userId, 'core', 'locale', null);
+            $organizerL10n = $this->l10nFactory->get(Application::APP_ID, $userLang, $userLocale);
+        } else {
+            $organizerL10n = $this->l10N;
+        }
+
+        $om_prefix = $type === 'pending'
+            ? $organizerL10n->t("Appointment pending")
+            : $organizerL10n->t("Appointment confirmed");
+
+        $count = count($items);
+        $to_name = $items[0]['toName'];
+
+        $tmpl = $this->getEmailTemplate();
+        // TRANSLATORS Subject of the organizer email for a multi-slot booking, Ex: Appointment pending: John Smith, 3 appointments
+        $tmpl->setSubject($om_prefix . ": " . $to_name . ", "
+            . $organizerL10n->n('%n appointment', '%n appointments', $count));
+        $tmpl->addHeading(" "); // spacer
+        $tmpl->addBodyText(...$this->formatEmailBodyHtml([$om_prefix]));
+
+        foreach ($items as $item) {
+            // organizer's timezone
+            $tzi = substr($item['attendeeTzi'], 0, 1) . $item['organizerTz'];
+            $txt = $utils->getDateTimeString($item['dtStart'], $tzi, 0, $organizerL10n);
+            if (!empty($item['title'])) {
+                $txt .= ' – ' . $item['title'];
+            }
+            $tmpl->addBodyListItem(...$this->formatEmailListItem(htmlspecialchars($txt, ENT_NOQUOTES)));
+        }
+
+        // attendee info (name, email, [phone], more fields...) is the same for all items
+        $oma = explode("\n", $items[0]['omInfo']);
+        if (count($oma) > 1) {
+            $tmpl->addBodyText(" "); // spacer
+            $ic = 0;
+            foreach ($oma as $info) {
+                if (strlen($info) > 2) {
+                    $tmpl->addBodyListItem(...$this->formatEmailListItem(
+                        $this->linkify->process($info)));
+                    $ic++;
+                    if ($ic > 16) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (count($utils->getUserPages($userId)) > 1
+            && !empty($settings[BackendUtils::PAGE_LABEL])
+        ) {
+            $tmpl->addBodyListItem(...$this->formatEmailListItem(
+                $settings[BackendUtils::PAGE_LABEL]));
+        }
+
+        $msg = $this->mailer->createMessage();
+        $msg->setFrom(array(\OCP\Util::getDefaultEmailAddress('appointments-noreply')));
+        $msg->setTo(array($org_email));
+        $msg->useTemplate($tmpl);
+
+        try {
+            $this->mailer->send($msg);
+        } catch (\Exception $e) {
+            $this->logger->error("Can not send email to " . $org_email);
+            $this->logger->error($e->getMessage());
+        }
+    }
+
+    /**
+     * One .ics file (METHOD:PUBLISH) with all confirmed appointments
+     */
+    private function makeCombinedIcs(array $items, array $settings, string $org_name, string $org_phone): string
+    {
+        $cal = new \Sabre\VObject\Component\VCalendar();
+        $cal->PRODID = '-//IDN nextcloud.com//Appointments App | srgdev.com//EN';
+        $cal->add('METHOD', 'PUBLISH');
+
+        $more_ics_text = $settings[BackendUtils::EML_ICS_TXT];
+        $tzIds = [];
+        $hasEvents = false;
+
+        foreach ($items as $item) {
+            try {
+                $vo = Reader::read($item['ics']);
+            } catch (\Throwable $e) {
+                $this->logger->error('makeCombinedIcs: can not parse event data', ['exception' => $e]);
+                continue;
+            }
+            if (!isset($vo->VEVENT)) {
+                continue;
+            }
+
+            if (isset($vo->VTIMEZONE)) {
+                foreach ($vo->VTIMEZONE as $vtz) {
+                    $tzId = isset($vtz->TZID) ? $vtz->TZID->getValue() : '';
+                    if ($tzId !== '' && !isset($tzIds[$tzId])) {
+                        $tzIds[$tzId] = true;
+                        $cal->add(clone $vtz);
+                    }
+                }
+            }
+
+            /** @var \Sabre\VObject\Component\VEvent $evt */
+            $evt = clone $vo->VEVENT;
+
+            if (empty($org_phone) && empty($more_ics_text)) {
+                if (isset($evt->DESCRIPTION)) {
+                    $evt->remove($evt->DESCRIPTION);
+                }
+            } else {
+                if (!isset($evt->DESCRIPTION)) {
+                    $evt->add('DESCRIPTION');
+                }
+                $evt->DESCRIPTION->setValue(
+                    $org_name . "\n"
+                    . (!empty($org_phone) ? $org_phone . "\n" : "")
+                    . (!empty($more_ics_text) ? "\n" . $more_ics_text . "\n" : "")
+                );
+            }
+
+            if (isset($evt->ATTENDEE)) {
+                foreach ($evt->ATTENDEE as $att) {
+                    if (isset($att->parameters['SCHEDULE-STATUS'])) {
+                        unset($att->parameters['SCHEDULE-STATUS']);
+                    }
+                    if (isset($att->parameters['SCHEDULE-AGENT'])) {
+                        unset($att->parameters['SCHEDULE-AGENT']);
+                    }
+                    $av = $att->getValue();
+                    if (str_starts_with($av, "acct:")) {
+                        $att->setValue('mailto:' . substr($av, 5));
+                    }
+                    $att['ROLE'] = 'REQ-PARTICIPANT';
+                }
+            }
+
+            if (!isset($evt->SUMMARY)) {
+                $evt->add('SUMMARY');
+            }
+            $evt->SUMMARY->setValue($this->l10N->t("%s Appointment", [$org_name]));
+
+            foreach ([BackendUtils::TZI_PROP, BackendUtils::X_DSR, ApptDocProp::PROP_NAME] as $prop) {
+                if (isset($evt->{$prop})) {
+                    $evt->remove($evt->{$prop});
+                }
+            }
+
+            $cal->add($evt);
+            $hasEvents = true;
+            $vo->destroy();
+        }
+
+        return $hasEvents ? $cal->serialize() : '';
+    }
 
     /**
      * @param string $userId

@@ -31,7 +31,17 @@ style('appointments', 'form');
             // TRANSLATORS Button: meaning go to next section. Keep short if possible, abbreviations OK
             $next = $l->t('Next');
 
-            echo ' ' . $disabled . 'data-state="' . $_['appt_state'] . '" data-info="' . $_['appt_sel_opts'] . '" data-hdr="' . htmlspecialchars($l->t('Select Date and Time'), ENT_QUOTES, 'UTF-8') . '" data-tr-back="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '" data-tr-next="' . htmlspecialchars($next, ENT_QUOTES, 'UTF-8') . '" data-tr-not-available="' . htmlspecialchars($l->t('No Appointments Available'), ENT_QUOTES, 'UTF-8') . '">';
+            // multi-slot booking translations
+            // TRANSLATORS Button: closes the date/time picker after selecting multiple appointments
+            $multiTr = ' data-tr-done="' . htmlspecialchars($l->t('Done'), ENT_QUOTES, 'UTF-8') . '"'
+                // TRANSLATORS Label for the number of selected appointments, Ex: Selected: 3
+                . ' data-tr-selected="' . htmlspecialchars($l->t('Selected'), ENT_QUOTES, 'UTF-8') . '"'
+                // TRANSLATORS Shown when an attendee tries to select more time slots than allowed
+                . ' data-tr-max="' . htmlspecialchars($l->t('Maximum number of appointments reached'), ENT_QUOTES, 'UTF-8') . '"'
+                // TRANSLATORS Button: removes a selected appointment from the list
+                . ' data-tr-remove="' . htmlspecialchars($l->t('Remove'), ENT_QUOTES, 'UTF-8') . '"';
+
+            echo ' ' . $disabled . 'data-state="' . $_['appt_state'] . '" data-info="' . $_['appt_sel_opts'] . '" data-hdr="' . htmlspecialchars($l->t('Select Date and Time'), ENT_QUOTES, 'UTF-8') . '" data-tr-back="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '" data-tr-next="' . htmlspecialchars($next, ENT_QUOTES, 'UTF-8') . '" data-tr-not-available="' . htmlspecialchars($l->t('No Appointments Available'), ENT_QUOTES, 'UTF-8') . '"' . $multiTr . '>';
             ?>
         </div>
         <?php
