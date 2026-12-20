@@ -4,24 +4,20 @@ script('appointments', 'cncf');
 style('appointments', 'form');
 /** @noinspection PhpUndefinedVariableInspection */
 echo $_['appt_inline_style'];
-
-// START: translations for upcoming features, ref: https://github.com/SergeyMosin/Appointments/pull/719
-
-$tr_1 = $l->t("This time was just booked");
-$tr_2 = $l->t("Someone booked it a moment ago. Please pick another time.");
-$tr_3 = $l->t("Pick another time");
-
-// END: translations for upcoming features
-
+$_slotTaken = !empty($_['appt_e_rc']) && $_['appt_e_rc'] === '1';
 ?>
 
 <div class="srgdev-ncfp-wrap">
     <div class="srgdev-appt-info-cont">
         <h1><?php
-            p($l->t("An error has occurred")); ?></h1>
+            p($_slotTaken ? $l->t("This time was just booked") : $l->t("An error has occurred")); ?></h1>
         <?php
-        if (!empty($_['appt_e_rc']) && $_['appt_e_rc'] === '1') {
-            echo $l->t('Please %1$stry again%2$s and select a different date.', ['<a class="srgdev-appt-err-a" href="form">', '</a>']);
+        if ($_slotTaken) {
+            echo '<p>';
+            p($l->t("Someone booked it a moment ago. Please pick another time."));
+            echo '</p><p><a class="srgdev-appt-err-a srgdev-appt-err-btn button primary" href="form">';
+            p($l->t("Pick another time"));
+            echo '</a></p>';
         } elseif (!empty($_['appt_e_ne'])) {
             echo '<p>';
             // TRANSLATORS This is followed by an email address
