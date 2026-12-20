@@ -116,7 +116,7 @@ class BCSabreImpl implements IBackendConnector
 
         // Get free/available spots
         $str_out = '';
-        // '_'ts_mode(1byte)ses_time(4bytes)dates(8bytes)uri(no extension)
+        // '_'ts_mode(1byte)ses_time(4bytes)dates(8bytes)uri
         $ses_info = '_1' . pack("L", time());
 
 //        $showET = $settings[BackendUtils::PSN_END_TIME];
@@ -216,7 +216,7 @@ class BCSabreImpl implements IBackendConnector
 
                         $str_out .= $ts_pref . $s_ts
                             . ($showET ? ":" . $e_ts : "")
-                            . ':' . $this->utils->encrypt($ses_info . pack("LL", $s_ts, $e_ts) . substr($row['uri'], 0, -4), $key) . $atl . ',';
+                            . ':' . $this->utils->encrypt($ses_info . pack("LL", $s_ts, $e_ts) . $row['uri'], $key) . $atl . ',';
                     }
                 }
                 $it->next();

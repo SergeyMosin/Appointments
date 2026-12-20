@@ -1058,7 +1058,7 @@ class PageController extends Controller
             $dates = unpack("L2int", substr($dc, 6, 8));
             $post['ext_start'] = $dates['int1'];
             $post['ext_end'] = $dates['int2'];
-            $post['ext_src_uri'] = substr($dc, 14) . ".ics";
+            $post['ext_src_uri'] = substr($dc, 14);
 
             // make new uri, it is needed for email, buttons, etc...
             $o = strtoupper(hash("tiger128,4", $dc . "appointments app - srgdev.com" . $userId . rand() . $cal_id . $post['ext_start'] . $post['ext_end']));
