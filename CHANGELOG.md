@@ -1,3 +1,9 @@
+## v2.9.1 - 2026-12-20
+### Fixed
+- external mode booking fails for source objects whose URI has no .ics extension - #735
+### Changed
+- clearer message and a button when the picked time was just booked - #719
+
 ## v2.9.0 - 2026-11-18
 ### Changed
 - Simple Mode has been removed - #687
