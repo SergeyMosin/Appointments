@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Saioaren denbora-muga. Kargatu berriro.",
     "Book Now" : "Egin erreserba",
     "This time was just booked" : "Ordu hau erreserbatu berri dute",
+    "An error has occurred" : "Errore bat gertatu da",
     "Someone booked it a moment ago. Please pick another time." : "Norbaitek erreserbatu du duela une bat. Aukeratu beste ordu bat.",
     "Pick another time" : "Aukeratu beste ordu bat",
-    "An error has occurred" : "Errore bat gertatu da",
-    "Please %1$stry again%2$s and select a different date." : "%1$s saiatu berriro %2$s(re)kin eta hautatu beste data bat.",
     "Please contact us directly at" : "Kontaktatu gaitzazu zuzenean hemen",
     "Please try again later" : "Saiatu berriro geroago, mesedez."
 },

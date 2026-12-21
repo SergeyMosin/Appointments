@@ -417,7 +417,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sesi Berakhir. Muat ulang.",
     "Book Now" : "Pesan Sekarang",
     "An error has occurred" : "Sebuah kesalahan yang terjadi",
-    "Please %1$stry again%2$s and select a different date." : "Harap %1$scoba lagi%2$s dan pilih tanggal yang berbeda.",
     "Please contact us directly at" : "Harap hubungi kami secara langsung di",
     "Please try again later" : "Harap coba lagi nanti"
 },

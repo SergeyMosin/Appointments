@@ -172,7 +172,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sesioni ka skaduar. Rifresko.",
     "Book Now" : "Rezervo tani",
     "An error has occurred" : "Ka ndodhur një gabim",
-    "Please %1$stry again%2$s and select a different date." : "Ju lutemi %1$s provoni përsëri %2$sduke zgjedhur një datë tjetër.",
     "Please contact us directly at" : "Ju lutemi të na kontaktoni direkt në ",
     "Please try again later" : "Ju lutemi riprovoni më vonë "
 },

@@ -415,7 +415,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Se agotó el tiempo de espera de la sesión. Recargar.",
     "Book Now" : "Reservar ahora",
     "An error has occurred" : "Se ha producido un error",
-    "Please %1$stry again%2$s and select a different date." : "Por favor, %1$svuelve a intentarlo%2$s y seleccione una fecha diferente.",
     "Please contact us directly at" : "Por favor, contáctenos directamente en",
     "Please try again later" : "Por favor, inténtelo más tarde."
 },

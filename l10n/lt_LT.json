@@ -415,7 +415,6 @@
     "Session Timeout. Reload." : "Pasibaigė seanso laikas. Įkelkite iš naujo.",
     "Book Now" : "Registruotis",
     "An error has occurred" : "Įvyko klaida",
-    "Please %1$stry again%2$s and select a different date." : "Prašome %1$s bandyti dar kartą%2$s ir pasirinkti kitą datą.",
     "Please contact us directly at" : "Prašome susisiekti su mumis tiesiogiai, el. paštu",
     "Please try again later" : "Vėliau bandykite dar kartą"
 },"pluralForm" :"nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);"

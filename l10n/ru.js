@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Время сеанса истекло. Перезагрузите страницу.",
     "Book Now" : "Записаться",
     "This time was just booked" : "На это время только что записались",
+    "An error has occurred" : "Произошла ошибка",
     "Someone booked it a moment ago. Please pick another time." : "Кто-то только что записался на это время. Выберите другое время.",
     "Pick another time" : "Выбрать другое время",
-    "An error has occurred" : "Произошла ошибка",
-    "Please %1$stry again%2$s and select a different date." : "%1$sПопробуйте ещё раз%2$s и выберите другую дату.",
     "Please contact us directly at" : "Свяжитесь с нами по эл. почте: ",
     "Please try again later" : "Повторите попытку позже."
 },

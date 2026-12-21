@@ -415,7 +415,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Тайм-аут сеансу. Перезавантажити.",
     "Book Now" : "Забронювати зараз",
     "An error has occurred" : "Сталася помилка",
-    "Please %1$stry again%2$s and select a different date." : "Будь ласка, %1$sспробуйте ще раз%2$s, виберіть іншу дату.",
     "Please contact us directly at" : "Будь ласка, сконтактуйте з нами напряму.",
     "Please try again later" : "Спробуйте ще раз пізніше"
 },

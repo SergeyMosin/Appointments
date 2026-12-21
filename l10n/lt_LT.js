@@ -417,7 +417,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Pasibaigė seanso laikas. Įkelkite iš naujo.",
     "Book Now" : "Registruotis",
     "An error has occurred" : "Įvyko klaida",
-    "Please %1$stry again%2$s and select a different date." : "Prašome %1$s bandyti dar kartą%2$s ir pasirinkti kitą datą.",
     "Please contact us directly at" : "Prašome susisiekti su mumis tiesiogiai, el. paštu",
     "Please try again later" : "Vėliau bandykite dar kartą"
 },

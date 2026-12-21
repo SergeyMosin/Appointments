@@ -232,7 +232,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Seja je časovno potekla, treba jo je ponovno naložiti.",
     "Book Now" : "Potrdi",
     "An error has occurred" : "Prišlo je do napake",
-    "Please %1$stry again%2$s and select a different date." : "%1$s Poskusite znova %2$s in izberite drug datum.",
     "Please contact us directly at" : "Stopite v stik z nami prek",
     "Please try again later" : "Poskusite znova kasneje"
 },

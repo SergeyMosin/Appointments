@@ -414,7 +414,6 @@
     "Session Timeout. Reload." : "Tempo de espera da sesión. Recargar.",
     "Book Now" : "Reservar agora",
     "An error has occurred" : "Produciuse un erro",
-    "Please %1$stry again%2$s and select a different date." : "%1$s tente de novo %2$s e seleccione unha data diferente.",
     "Please contact us directly at" : "Póñase en contacto connosco directamente en",
     "Please try again later" : "Ténteo máis adiante."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"

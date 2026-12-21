@@ -227,7 +227,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Istunnon aikakatkaisu. Lataa uudelleen.",
     "Book Now" : "Varaa nyt",
     "An error has occurred" : "Tapahtui virhe",
-    "Please %1$stry again%2$s and select a different date." : "%1$sYritä uudelleen%2$s ja valitse eri päivä.",
     "Please contact us directly at" : "Ole meihin suoraan yhteydessä sähköpostitse",
     "Please try again later" : "Yritä myöhemmin uudelleen"
 },

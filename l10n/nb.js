@@ -373,7 +373,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Økt utløpt. Last inn på nytt.",
     "Book Now" : "Bestill nå",
     "An error has occurred" : "En feil oppsto",
-    "Please %1$stry again%2$s and select a different date." : "Vennligst %1$sforsøk igjen%2$s og velg en annen dato.",
     "Please contact us directly at" : "Vennligst kontakt oss direkte på",
     "Please try again later" : "Vennligst forsøk igjen senere"
 },

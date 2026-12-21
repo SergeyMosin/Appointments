@@ -393,7 +393,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sessão expirada.Atualize.",
     "Book Now" : "Agendar Agora",
     "An error has occurred" : "Ocorreu um erro",
-    "Please %1$stry again%2$s and select a different date." : "Por favor %1$s tente novamente %2$s e escolha uma data diferente.",
     "Please contact us directly at" : "Por favor contacte-nos diretamente em ",
     "Please try again later" : "Por favor, tente novamente mais tarde"
 },

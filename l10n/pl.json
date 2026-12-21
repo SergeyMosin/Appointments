@@ -414,7 +414,6 @@
     "Session Timeout. Reload." : "Limit czasu sesji. Ponowne wczytywanie.",
     "Book Now" : "Rezerwuj teraz",
     "An error has occurred" : "Wystąpił błąd",
-    "Please %1$stry again%2$s and select a different date." : "%1$s spróbuj ponownie %2$s i wybierz inną datę.",
     "Please contact us directly at" : "Skontaktuj się z nami bezpośrednio przez",
     "Please try again later" : "Spróbuj ponownie później"
 },"pluralForm" :"nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"

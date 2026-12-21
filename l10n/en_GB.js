@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Session Timeout. Reload.",
     "Book Now" : "Book Now",
     "This time was just booked" : "This time was just booked",
+    "An error has occurred" : "An error has occurred",
     "Someone booked it a moment ago. Please pick another time." : "Someone booked it a moment ago. Please pick another time.",
     "Pick another time" : "Pick another time",
-    "An error has occurred" : "An error has occurred",
-    "Please %1$stry again%2$s and select a different date." : "Please %1$stry again%2$s and select a different date.",
     "Please contact us directly at" : "Please contact us directly at",
     "Please try again later" : "Please try again later"
 },

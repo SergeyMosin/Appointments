@@ -390,9 +390,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sessioon on aegunud. Palun laadi uuesti.",
     "Book Now" : "Broneeri kohe",
     "This time was just booked" : "See ajavalik on just broneeritud",
+    "An error has occurred" : "Tekkis tõrge",
     "Someone booked it a moment ago. Please pick another time." : "Keegi broneeris selle hetk tagasi. Palun vali muu aeg.",
     "Pick another time" : "Vali muu aeg",
-    "An error has occurred" : "Tekkis tõrge",
     "Please contact us directly at" : "Palun võta meiega otse ühendust - ",
     "Please try again later" : "Palun proovi hiljem uuesti"
 },

@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "工作階段逾時。重新載入。",
     "Book Now" : "立刻預約",
     "This time was just booked" : "此時間已被預約",
+    "An error has occurred" : "發生了錯誤",
     "Someone booked it a moment ago. Please pick another time." : "剛才有人預約了這個時段。請選擇其他時間。",
     "Pick another time" : "挑選其他時間",
-    "An error has occurred" : "發生了錯誤",
-    "Please %1$stry again%2$s and select a different date." : "請%1$s再試一次%2$s，然後選取其他日期。",
     "Please contact us directly at" : "請直接透過以下方式聯絡我們",
     "Please try again later" : "請稍後再試"
 },

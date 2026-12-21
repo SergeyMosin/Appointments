@@ -416,7 +416,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "ເຊດຊັນໝົດເວລາ. ໂຫຼດໃໝ່.",
     "Book Now" : "ຈອງດຽວນີ້",
     "An error has occurred" : "ເກີດຂໍ້ຜິດພາດ",
-    "Please %1$stry again%2$s and select a different date." : "ກະລຸນາ %1$sລອງໃໝ່ອີກຄັ້ງ%2$s ແລະ ເລືອກວັນທີອື່ນ.",
     "Please contact us directly at" : "ກະລຸນາຕິດຕໍ່ພວກເຮົາໂດຍກົງທີ່",
     "Please try again later" : "ກະລຸນາລອງໃໝ່ອີກຄັ້ງພາຍຫຼັງ"
 },

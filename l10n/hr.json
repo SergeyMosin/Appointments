@@ -196,7 +196,6 @@
     "Session Timeout. Reload." : "Istek sesije. Učitajte ponovno.",
     "Book Now" : "Zakaži",
     "An error has occurred" : "Došlo je do pogreške",
-    "Please %1$stry again%2$s and select a different date." : "Pokušajte %1$s ponovo %2$s i odaberite drugi datum.",
     "Please contact us directly at" : "Obratite nam se izravno na",
     "Please try again later" : "Pokušajte ponovo kasnije"
 },"pluralForm" :"nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"

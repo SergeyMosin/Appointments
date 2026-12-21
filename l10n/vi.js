@@ -95,7 +95,6 @@ OC.L10N.register(
     "Email" : "Thư điện tử",
     "Book Now" : "Đặt Ngay",
     "An error has occurred" : "Đã xảy ra lỗi.",
-    "Please %1$stry again%2$s and select a different date." : "Vui lòng %1$s thử lại lần nữa %2$s và chọn một ngày khác.",
     "Please contact us directly at" : "Vui lòng liên hệ trực tiếp với chúng tôi tại",
     "Please try again later" : "Vui lòng thử lại lần nữa một lúc sau "
 },

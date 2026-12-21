@@ -416,7 +416,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Muda wa kipindi umekwisha. Pakia upya.",
     "Book Now" : "Katisha nafasi sasa",
     "An error has occurred" : "Hitilafu imetokea",
-    "Please %1$stry again%2$s and select a different date." : "Tafadhali %1$s jaribu tena %2$sna uchague tarehe tofauti",
     "Please contact us directly at" : "Tafadhali wasiliana na sisi moja kwa moja kwa",
     "Please try again later" : "Tafadhali jaribu tena baadaye"
 },

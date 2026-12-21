@@ -166,7 +166,6 @@ OC.L10N.register(
     "Enter phone number" : "נא למלא מספר טלפון",
     "Book Now" : "להזמין כעת",
     "An error has occurred" : "אירעה שגיאה",
-    "Please %1$stry again%2$s and select a different date." : "נא %1$sלנסות שוב%2$s ולבחור בתאריך אחר.",
     "Please contact us directly at" : "נא ליצור אתנו קשר ישירות בכתובת",
     "Please try again later" : "נא לנסות שוב מאוחר יותר"
 },

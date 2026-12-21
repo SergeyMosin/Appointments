@@ -357,7 +357,6 @@
     "Session Timeout. Reload." : "세션 타임아웃. 새로고침하세요.",
     "Book Now" : "지금 예약",
     "An error has occurred" : "오류가 발생했습니다.",
-    "Please %1$stry again%2$s and select a different date." : "%1$s에서%2$s를 다시 시도하고 다른 날짜를 선택하세요.",
     "Please contact us directly at" : "다음 주소로 직접 문의해 주세요.",
     "Please try again later" : "다음에 다시 시도해주십시오."
 },"pluralForm" :"nplurals=1; plural=0;"

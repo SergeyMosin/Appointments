@@ -418,10 +418,9 @@
     "Session Timeout. Reload." : "Session expirée. Rechargez la page.",
     "Book Now" : "Réserver maintenant",
     "This time was just booked" : "Cet horaire vient juste d'être réservé",
+    "An error has occurred" : "Une erreur est survenue",
     "Someone booked it a moment ago. Please pick another time." : "Quelqu'un l'a réservé il y a un instant. Veuillez sélectionner un autre horaire.",
     "Pick another time" : "Sélectionner un autre horaire",
-    "An error has occurred" : "Une erreur est survenue",
-    "Please %1$stry again%2$s and select a different date." : "Veuillez %1$sréessayer%2$s et sélectionner une date différente.",
     "Please contact us directly at" : "Veuillez nous contacter directement à l’adresse",
     "Please try again later" : "Veuillez réessayer plus tard"
 },"pluralForm" :"nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"

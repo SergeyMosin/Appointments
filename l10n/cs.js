@@ -417,7 +417,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Překročen časový limit relace. Načtěte znovu.",
     "Book Now" : "Zarezervovat nyní",
     "An error has occurred" : "Došlo k chybě",
-    "Please %1$stry again%2$s and select a different date." : " %1$sZkuste to znovu%2$s a vyberte jiné datum.",
     "Please contact us directly at" : "Obraťte se přímo na nás na",
     "Please try again later" : "Zkuste to znovu později"
 },

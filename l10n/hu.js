@@ -420,10 +420,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "A munkamenet időkorlátja lejárt. Újratöltés.",
     "Book Now" : "Foglalás most",
     "This time was just booked" : "Ez az időt épp most foglalták le",
+    "An error has occurred" : "Hiba történt",
     "Someone booked it a moment ago. Please pick another time." : "Valaki lefoglalta egy pillanattal ezelőtt. Válasszon egy másik időt.",
     "Pick another time" : "Válasszon másik időt",
-    "An error has occurred" : "Hiba történt",
-    "Please %1$stry again%2$s and select a different date." : "%1$sPróbálja újra%2$s és válasszon másik dátumot.",
     "Please contact us directly at" : "Lépjen velünk kapcsolatba itt:",
     "Please try again later" : "Próbálja újra"
 },

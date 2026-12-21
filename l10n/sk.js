@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Vypršala platnosť relácie. Znovu načítať.",
     "Book Now" : "Rezervovať",
     "This time was just booked" : "Tento čas bol práve rezervovaný",
+    "An error has occurred" : "Vyskytla sa chyba",
     "Someone booked it a moment ago. Please pick another time." : "Niekto ho pred chvíľou rezervoval. Vyberte si iný čas.",
     "Pick another time" : "Vybrať iný čas",
-    "An error has occurred" : "Vyskytla sa chyba",
-    "Please %1$stry again%2$s and select a different date." : "Prosím, %1$sskúste znova%2$s a vyberte iný dátum.",
     "Please contact us directly at" : "Kontaktujte nás priamo na",
     "Please try again later" : "Skúste to, prosím, znova neskôr."
 },

@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sessão expirada. Recarregar.",
     "Book Now" : "Marque Agora",
     "This time was just booked" : "Esse horário acabou de ser reservado",
+    "An error has occurred" : "Ocorreu um erro",
     "Someone booked it a moment ago. Please pick another time." : "Alguém reservou isso há pouco. Por favor, escolha outro horário.",
     "Pick another time" : "Escolha outro horário",
-    "An error has occurred" : "Ocorreu um erro",
-    "Please %1$stry again%2$s and select a different date." : "Por favor %1$stente novamente%2$s e escolha uma data diferente.",
     "Please contact us directly at" : "Contacte-nos diretamente em",
     "Please try again later" : "Tente novamente mais tarde."
 },

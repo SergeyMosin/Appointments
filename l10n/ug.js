@@ -416,7 +416,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "يىغىن ۋاقتى. قايتا يۈكلەڭ.",
     "Book Now" : "ھازىر زاكاس قىلىڭ",
     "An error has occurred" : "خاتالىق كۆرۈلدى",
-    "Please %1$stry again%2$s and select a different date." : "%1$s قايتا سىناپ بېقىڭ %2$s ۋە باشقا چېسلانى تاللاڭ.",
     "Please contact us directly at" : "بىز بىلەن بىۋاسىتە ئالاقىلىشىڭ",
     "Please try again later" : "كېيىن قايتا سىناڭ"
 },

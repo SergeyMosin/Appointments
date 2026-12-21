@@ -267,7 +267,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "La sessió ha caducat. Recarregueu.",
     "Book Now" : "Reserva ara",
     "An error has occurred" : "S'ha produït un error",
-    "Please %1$stry again%2$s and select a different date." : "Si us plau, %1$s trii de nou %2$s i seleccioneu una data diferent.",
     "Please contact us directly at" : "Contacteu amb nosaltres directament a",
     "Please try again later" : "Si us plau torneu-ho a provar més tard"
 },

@@ -420,7 +420,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sesiunea a expirat. Reîncarcă pagina.",
     "Book Now" : "Rezervă acum",
     "An error has occurred" : "A apărut o eroare",
-    "Please %1$stry again%2$s and select a different date." : "%1$sÎncearcă din nou%2$s și selectează o altă dată.",
     "Please contact us directly at" : "Contactează-ne direct la",
     "Please try again later" : "Încearcă din nou mai târziu"
 },

@@ -423,10 +423,9 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Sessie-timeout. Opnieuw laden.",
     "Book Now" : "Nu reserveren",
     "This time was just booked" : "Dit tijdstip is net geboekt",
+    "An error has occurred" : "Er heeft zich een fout voorgedaan",
     "Someone booked it a moment ago. Please pick another time." : "Iemand heeft het zojuist geboekt. Kies een ander tijdstip.",
     "Pick another time" : "Ander tijdstip kiezen",
-    "An error has occurred" : "Er heeft zich een fout voorgedaan",
-    "Please %1$stry again%2$s and select a different date." : "%1$sProbeer het opnieuw%2$s en selecteer een andere datum.",
     "Please contact us directly at" : "Neem rechtstreeks met ons contact op via",
     "Please try again later" : "Probeer later opnieuw"
 },

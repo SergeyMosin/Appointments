@@ -375,7 +375,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "セッションタイムアウト。リロード",
     "Book Now" : "今すぐ予約",
     "An error has occurred" : "エラーが発生しました。",
-    "Please %1$stry again%2$s and select a different date." : "%1$s再度%2$sで別の日付を選んでください。",
     "Please contact us directly at" : "以下より直接お問い合わせください：",
     "Please try again later" : "後ほどお試しください"
 },

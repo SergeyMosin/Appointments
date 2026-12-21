@@ -386,7 +386,6 @@ OC.L10N.register(
     "Session Timeout. Reload." : "Seta rann út á tíma. Endurhlaða.",
     "Book Now" : "Bóka núna",
     "An error has occurred" : "Villa átti sér stað",
-    "Please %1$stry again%2$s and select a different date." : "Vinsamlegast %1$sprófaðu aftur%2$s og veldu aðra dagsetningu.",
     "Please contact us directly at" : "Hafðu beint samband við okkur á",
     "Please try again later" : "Reyndu aftur síðar"
 },
