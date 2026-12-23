@@ -132,7 +132,7 @@ OC.L10N.register(
     "Log remote blockers" : "Registre bloquejadors remots",
     "Get raw calendar data" : "Obteniu dades del calendari en brut",
     "Guest password" : "Contrasenya de convidat",
-    "Min" : "Mínim",
+    "Min" : "min",
     "External" : "Extern",
     "Simple" : "Simple",
     "No lead time" : "Sense termini d’entrega",
