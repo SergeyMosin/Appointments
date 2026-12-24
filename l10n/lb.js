@@ -17,6 +17,7 @@ OC.L10N.register(
     "Add" : "Bäisetzen",
     "OK" : "OK",
     "Delete" : "Läschen",
+    "Icon" : "Ikon",
     "Debugging" : "Debugging",
     "External" : "Extern",
     "Simple" : "Einfach",
