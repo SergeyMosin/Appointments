@@ -7,6 +7,7 @@ OC.L10N.register(
     "Info" : "Info",
     "Settings" : "Tetapan",
     "Title" : "Judul",
+    "Text" : "Teks",
     "URL" : "URL",
     "Save" : "Simpan",
     "Copy" : "Salin",

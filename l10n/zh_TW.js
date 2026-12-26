@@ -25,7 +25,7 @@ OC.L10N.register(
     "Reminder sent on %s" : "已於 %s 傳送提醒",
     "Cancellation reminder sent on %s" : "已於 %s 傳送取消提醒",
     "%s appointment (action needed)" : "%s 預約 (需要操作)",
-    "The %1$s appointment scheduled for %2$s is awaiting your confirmation." : "與  %1$s 的預約已安排到 %2$s ，等待您的確認。",
+    "The %1$s appointment scheduled for %2$s is awaiting your confirmation." : "與 %1$s 的預約已安排到 %2$s，等待您的確認。",
     "Appointment pending" : "預約待定",
     "%s Appointment is confirmed" : "%s 預約已確認",
     "Your %1$s appointment scheduled for %2$s is now confirmed." : "已確認您 %2$s 的 %1$s 預約。",

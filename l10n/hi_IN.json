@@ -1,0 +1,25 @@
+{ "translations": {
+    "Confirm" : "पुष्टि करें",
+    "Cancel" : "Cancel",
+    "Settings" : "सेटिंग्स",
+    "Title" : "शीर्षक",
+    "Text" : "टेक्स्ट",
+    "URL" : "URL",
+    "Save" : "Save",
+    "Copy" : "कॉपी करें",
+    "Remove" : "हटाएँ",
+    "Add" : "जोड़ें",
+    "OK" : "OK",
+    "Delete" : "Delete",
+    "Icon" : "आइकन",
+    "Location" : "स्थान",
+    "Deleted" : "हटाया गया",
+    "Disabled" : "अक्षम",
+    "Security" : "सुरक्षा",
+    "Edit" : "संपादित करें",
+    "Time zone" : "समय क्षेत्र",
+    "Back" : "वापस",
+    "Next" : "आगे",
+    "Email" : "ईमेल"
+},"pluralForm" :"nplurals=2; plural=(n != 1);"
+}
