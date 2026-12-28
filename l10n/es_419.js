@@ -30,6 +30,7 @@ OC.L10N.register(
     "24 hours" : "24 horas",
     "Deleted" : "Borrado",
     "Confirmed" : "Confirmado",
+    "Disabled" : "Disabled",
     "Warning" : "Advertencia",
     "Important" : "Importante",
     "Security" : "Seguridad",

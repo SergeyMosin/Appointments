@@ -25,6 +25,7 @@ OC.L10N.register(
     "Phone" : "Foon",
     "Deleted" : "Geskrap",
     "Confirmed" : "Bevestig",
+    "Disabled" : "Disabled",
     "Warning" : "Waarskuwing",
     "Important" : "Belangrik",
     "Security" : "Sekuriteit",

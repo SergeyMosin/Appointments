@@ -31,6 +31,7 @@ OC.L10N.register(
     "Deleted" : "O`chirilgan",
     "Confirmed" : "Tasdiqlangan",
     "Canceled" : "Bekor qilingan",
+    "Disabled" : "Disabled",
     "Warning" : "Ogohlantirish",
     "Security" : "Xavfsizlik",
     "Advanced" : "Kengaytirilgan",

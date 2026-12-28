@@ -20,6 +20,7 @@ OC.L10N.register(
     "Phone" : "Phono",
     "Deleted" : "Delite",
     "Confirmed" : "Confirmate",
+    "Disabled" : "Disabled",
     "Warning" : "Aviso",
     "Important" : "Importante",
     "Reminders" : "Memento",

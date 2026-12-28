@@ -24,6 +24,7 @@ OC.L10N.register(
     "Deleted" : "Wedi dileu",
     "Confirmed" : "Cadarnhawyd",
     "Canceled" : "Wedi diddymu",
+    "Disabled" : "Disabled",
     "Warning" : "Rhybudd",
     "Security" : "Diogelwch",
     "Reminders" : "Nodau atgoffa",
