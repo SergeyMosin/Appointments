@@ -344,7 +344,7 @@ OC.L10N.register(
     "Chat/Call link:" : "Chatt/samtalslänk:",
     "Custom email text (optional)" : "Anpassad e-posttext (valfritt)",
     "You can override default email message. There are two tokens available, {token1} and if you use password protection {token2}, they will be replaced with the rooms URL and the password if used. Example:" : "Du kan åsidosätta det förvalda e-postmeddelandet. Två token är tillgängliga: {token1} och, om du använder lösenordsskydd, {token2}. De ersätts med rummets URL respektive lösenordet om det används. Exempel:",
-    "Custom label text (optional)" : "Anpassad etiketttext (valfritt)",
+    "Custom label text (optional)" : "Anpassad text på etiketten (valfritt)",
     "Custom placeholder text (optional)" : "Anpassad text för etiketten (valfritt)",
     "Custom 'In-person' option text (optional)" : "Anpassad text för alternativet \"På plats\" (valfritt)",
     "Custom 'Online' option text (optional)" : "Anpassad text för alternativet \"Online\" (valfritt)",
